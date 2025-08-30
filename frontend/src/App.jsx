@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Search, Loader2 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+// ❌ Removed ReactMarkdown import (not used)
 import logo from "./assets/bioseeklogo.png";
 import './App.css';
 import ProfileCard from "./ProfileCard";
@@ -13,12 +13,12 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
-  const [chatOpen, setChatOpen] = useState(false);
+  // ❌ Removed unused chatOpen
   const [messages, setMessages] = useState([
     { from: "bot", text: "Hi 👋 How can I help you with PubMed search?" }
   ]);
   const [input, setInput] = useState("");
-  const [animateResults, setAnimateResults] = useState(false);
+  // ❌ Removed unused animateResults
   const resultsRef = useRef(null);
 
   useEffect(() => {
@@ -35,7 +35,6 @@ export default function App() {
   const handleSearch = async () => {
     if (!query.trim()) return;
     setLoading(true);
-    setAnimateResults(false);
     setHasSearched(true); // ✅ user started a search
 
     try {
@@ -48,68 +47,11 @@ export default function App() {
 
       setResults(Array.isArray(data) ? data : []);
       console.log("🔍 Results:", data);
-
-      setAnimateResults(true);
     } catch (error) {
       console.error(error);
       alert("Failed to fetch results.");
     }
     setLoading(false);
-  };
-
-  // ---------------- CHAT ----------------
-  const sendMessage = async () => {
-    if (!input.trim()) return;
-    const userMessage = input;
-    setMessages(prev => [...prev, { from: "user", text: userMessage }]);
-    setInput("");
-
-    try {
-      const response = await fetch(`${API_URL}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage }),
-      });
-      const data = await response.json();
-      setMessages(prev => [
-        ...prev,
-        { from: "bot", text: data.reply || "No response" }
-      ]);
-    } catch (error) {
-      console.error(error);
-      setMessages(prev => [
-        ...prev,
-        { from: "bot", text: "❌ Failed to connect to backend." }
-      ]);
-    }
-  };
-
-  // ---------------- FILE UPLOAD ----------------
-  const handleFileUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setMessages(prev => [...prev, { from: "user", text: `📎 Uploaded: ${file.name}` }]);
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const response = await fetch(`${API_URL}/upload`, {
-        method: "POST",
-        body: formData,
-      });
-      const data = await response.json();
-      setMessages(prev => [
-        ...prev,
-        { from: "bot", text: data.summary || "⚠ Could not summarize the file." }
-      ]);
-    } catch (error) {
-      console.error(error);
-      setMessages(prev => [
-        ...prev,
-        { from: "bot", text: "⚠ Error uploading file." }
-      ]);
-    }
   };
 
   return (
@@ -167,7 +109,7 @@ export default function App() {
           <input
             type="text"
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setAnimateResults(false); }}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Discover biomedical insights…"
             style={{
               flex: 1,
